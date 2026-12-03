@@ -1,0 +1,833 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\LC}{\mathrm{LC}}
+\newcommand{\CR}{\mathrm{CR}}
+\newcommand{\Sd}{\mathrm{Sd}}
+\newcommand{\Surg}{\mathrm{Surg}}
+\newcommand{\alt}{\mathrm{alt}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\inte}{\mathrm{int}}
+\newcommand{\sd}{\mathrm{sd}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\sort}{\mathrm{sort}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\tets}{\mathrm{tets}}
+\newcommand{\leanid}[1]{\texttt{#1}}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\title[A Peano Continuum Whose Identity Self-Map Is Isolated]{A Peano
+  Continuum Whose Identity Self-Map Is Isolated}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 54F15, 54C35; Secondary 55M25, 57K30, 37B20}
+\keywords{Peano continuum, isolated map, compact-open topology, lens space,
+  mod-$p$ cup product, locally constant map, chain recurrent set}
+
+\begin{document}
+
+\begin{abstract}
+We construct a nondegenerate Peano continuum $X$ whose identity map $\id_X$ is
+an isolated point of the space $C(X, X)$ of continuous self-maps endowed with
+the compact-open (equivalently, uniform-convergence) topology. Explicitly,
+$X = \varprojlim (|K_n|, \pi_n)$ is the inverse limit of a tower of triangulated
+closed oriented $3$-manifolds starting from $K_0 = \partial\Delta^4 \cong S^3$,
+in which every $3$-simplex $\sigma$ of $K_n$ is replaced by a punctured
+three-dimensional lens space
+$W_{p(n,\sigma)} = L(p(n,\sigma), 1) \setminus \inte(\sigma_0)$ for pairwise
+distinct odd primes $p(n,\sigma)$, followed by barycentric subdivision. Using
+self-contained ordered simplicial cochains and Alexander--Whitney cup products,
+we show that any $g \in C(X, X)$ within uniform distance $1/5$ of $\id_X$ on
+$|K_0|$ induces mod-$p(n,\sigma)$ degree $\pm 1$ and hence maps at least one
+point of each level-$n$ cell back into that cell via the nondegenerate pairing
+$H^1 \times H^2 \to H^3$; mesh contraction by $3/4$ per stage forces
+$g = \id_X$. This answers in the negative Questions~1--3 of Benjamin Vejnar
+(MathOverflow~477462, 2024), resolves affirmatively all three parts of
+Question~1 of Karasov\'a and Vejnar (\emph{Discrete Contin.\ Dyn.\ Syst.}\
+\textbf{55} (2026), 132--149), and answers negatively Question~10.2(1) of
+Krupski, Omiljanowski, and Ungeheuer (\emph{Topology Appl.}\ \textbf{202}
+(2016), 251--268). All main results are formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A \emph{Peano continuum} (\leandecl{IsPeanoContinuum}{8323}) is a compact,
+connected, locally connected, metrizable topological space; by the
+Hahn--Mazurkiewicz theorem~\cite{Ha14,Ma20}, nonempty Peano continua are
+precisely the Hausdorff continuous images of $[0, 1]$. A space is
+\emph{nondegenerate} if it has at least two points. For Peano continua $X$ and
+$Y$, denote by $C(X, Y)$ the space of continuous maps $X \to Y$ with the
+compact-open topology (which agrees with the topology of uniform convergence
+for every compatible metric on $Y$); a map $f \in C(X, Y)$ is \emph{isolated}
+(\leandecl{IsolatedMap}{8330}) if $\{f\}$ is open in $C(X, Y)$. Write
+$\LC(X, Y) \subseteq C(X, Y)$ (\leandecl{locallyConstantOnDenseMaps}{8337}) for
+the set of continuous maps that are locally constant on some open dense subset
+of $X$.
+
+On August~23, 2024, Benjamin Vejnar~\cite{Ve24} posed three questions on
+continuous maps between Peano continua, and Karasov\'a and Vejnar~\cite{KV26}
+subsequently formulated the corresponding hierarchy for self-maps in their study
+of generic chaos on Peano continua.
+
+\begin{question}[{Vejnar~\cite{Ve24}; Karasov\'a and Vejnar~\cite[Question~1]{KV26}}]\label{q:vejnar}
+Let $X$ and $Y$ be nondegenerate Peano continua.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item Is $\id_X$ necessarily non-isolated in $C(X, X)$?
+  \item Is $C(X, Y)$ necessarily free of isolated points?
+  \item Is $\LC(X, Y)$ necessarily dense in $C(X, Y)$---and, for $Y = X$, does
+    there exist a nondegenerate Peano continuum $X$ with
+    $\overline{\LC(X, X)} \ne C(X, X)$, $\id_X \notin \overline{\LC(X, X)}$, or
+    $\{\id_X\}$ open in $C(X, X)$?
+\end{enumerate}
+\end{question}
+
+For absolute neighborhood retracts and for one-dimensional Peano continua (via
+Ma\'nka's theorem on arbitrarily small graph retractions~\cite{Ma12}; see
+also~\cite[Theorem~4.3]{KOU16}), Karasov\'a and Vejnar showed that $\LC(X, X)$
+is dense in $C(X, X)$~\cite{KV26}. Rigid continua whose sole nonconstant
+self-map is the identity were constructed by de~Groot~\cite{dG59} and
+Cook~\cite{Co67}, but they are hereditarily indecomposable and hence fail local
+connectedness everywhere. Conversely, inverse limits built by iterating
+connected sums with a fixed closed manifold across all top simplices were
+introduced by Jakobsche~\cite{Ja91} and developed as trees of manifolds by
+\'Swi\c{a}tkowski~\cite{Sw20}, yet repeating a single manifold block permits
+abundant local homeomorphisms. Assigning pairwise distinct odd primes $p$ to
+all simplices across all levels and splicing in punctured lens spaces
+$L(p, 1) \setminus \inte(\sigma_0)$ eliminates every small self-perturbation
+while retaining local connectedness.
+
+\begin{theorem}[Peano continuum with isolated identity]\label{thm:main}
+There exists a nondegenerate Peano continuum $X$ whose identity self-map $\id_X$
+is isolated in $C(X, X)$ in the compact-open (and hence every uniform metric)
+topology
+\textup{(}\leandecl{exists\_\allowbreak peano\_\allowbreak continuum\_\allowbreak isolated\_\allowbreak id}{8345}\textup{)}.
+\end{theorem}
+
+\begin{corollary}[Consequences for mapping spaces and generic
+  dynamics]\label{cor:all}
+The nondegenerate Peano continuum $X$ of Theorem~\ref{thm:main} satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $\id_X$ is an isolated point of $C(X, X)$, answering
+    Question~\ref{q:vejnar}(1) and~(2) (with $Y = X$) in the negative
+    \textup{(\leandecl{not\_mathoverflow\_477462}{8401})};
+  \item $\id_X \notin \overline{\LC(X, X)}$ and $\LC(X, X)$ is not dense in
+    $C(X, X)$, answering Question~\ref{q:vejnar}(3) (negatively for~\cite{Ve24},
+    and affirmatively for all three clauses of~\cite[Question~1]{KV26};
+    \textup{\leandecl{exists\_\allowbreak peano\_\allowbreak continuum\_\allowbreak karasova\_\allowbreak vejnar}{8358}});
+  \item for every compatible metric on $X$, the nonempty open singleton
+    $\{\id_X\} \subseteq C(X, X)$ consists of a map with chain recurrent set
+    $\CR(\id_X) = X$ (a nondegenerate continuum, hence not zero-dimensional),
+    answering~\cite[Question~10.2(1)]{KOU16} in the negative.
+\end{enumerate}
+\end{corollary}
+
+The continuum $X$ is an inverse limit of closed $3$-manifolds (hence has
+covering dimension~$3$) and is $\LC^0$ but not $\LC^1$, contrasting sharply with
+the one-dimensional~\cite{Ma12} and ANR/$\LC^n$~\cite{KV26} regimes where no
+isolated self-map can occur.
+
+\section{Oriented simplicial $3$-pseudomanifolds and ordered
+  cochains}\label{sec:pman}
+
+To keep the proof entirely combinatorial and independent of singular or \v{C}ech
+cohomology libraries, we work with finite oriented simplicial
+$3$-pseudomanifolds (\leandecl{PMan3}{88}). On a finite linearly ordered vertex
+set $V$, an \emph{oriented simplicial $3$-pseudomanifold} $M$ consists of a
+nonempty set $M.\tets$ of strictly increasing maps
+$t : \{0, 1, 2, 3\} \to V$, orientation signs $\varepsilon(t) \in \{\pm 1\}$,
+and a fixed-point-free involutive pairing $(t, i) \mapsto (t', i')$ on
+$M.\tets \times \{0, 1, 2, 3\}$ such that: (1)~$t \circ \mathrm{succAbove}_i =
+t' \circ \mathrm{succAbove}_{i'}$, and $(t', i')$ is the unique pair distinct
+from $(t, i)$ sharing this $2$-face;
+(2)~$\varepsilon(t)(-1)^i + \varepsilon(t')(-1)^{i'} = 0$; and (3)~the dual
+graph on $M.\tets$ generated by paired $2$-faces is connected. A subset
+$s \subseteq V$ is a \emph{simplex} of $M$ if $s \subseteq \im(t)$ for some
+$t \in M.\tets$.
+
+Over a commutative ring $R$, an ordered $k$-cochain is any map
+$u : V^{k+1} \to R$, with coboundary (\leandecl{cobound}{147})
+\[
+  (\delta u)(w_0, \dots, w_{k+1})
+    = \sum_{i=0}^{k+1} (-1)^i u(w_0, \dots, \widehat{w_i}, \dots, w_{k+1}),
+\]
+satisfying $\delta^2 = 0$ (\leandecl{cobound\_cobound}{809}), and
+Alexander--Whitney cup product $(u \smile v)(w_0, w_1, w_2, w_3) =
+u(w_0, w_1) v(w_1, w_2, w_3)$ for $u \in C^1$, $v \in C^2$
+(\leandecl{cup12}{246}), obeying
+$\delta(u \smile v) = (\delta u) \smile v - u \smile (\delta v)$
+(\leandecl{cobound\_cup12}{249}). In particular, if $u = \delta f$ on all
+$1$-simplices and $\delta v = 0$ on all $3$-simplices of $M$, then
+$u \smile v = \delta(f \smile v)$ on all $3$-simplices of $M$
+(\leandecl{cup12\_isCobound3\_of\_left}{275}), where
+$(f \smile v)(w_0, w_1, w_2) = f(w_0) v(w_0, w_1, w_2)$. Say $u$ is a
+\emph{$k$-cocycle} on $M$ if $(\delta u)(w) = 0$ whenever $\im(w)$ is a simplex
+of $M$, and define the fundamental-class pairing (\leandecl{eval3}{411}) by
+$\langle u, [M] \rangle = \sum_{t \in M.\tets} \varepsilon(t)\, u(t)$. Two maps
+$\varphi, \psi : V' \to V$ are \emph{contiguous} from $M'$ to $M$ if
+$\varphi(s) \cup \psi(s)$ is a simplex of $M$ for every simplex $s$ of $M'$.
+
+\begin{lemma}[Degree functional, contiguity, and $H^3$
+  classification]\label{lem:cochain}
+Let $M$ be an oriented simplicial $3$-pseudomanifold on $V$ over a commutative
+ring $R$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $\langle \delta z, [M] \rangle = 0$ for all $z \in C^2(V; R)$, so
+    $\langle \cdot, [M] \rangle$ is invariant under adding $3$-coboundaries on
+    $M$ \textup{(\leandecl{eval3\_cobound}{414},
+    \leandecl{eval3\_eq\_of\_isCobound3}{438})}.
+  \item If $\varphi, \psi : V' \to V$ are contiguous from $M'$ to $M$ and $u$ is
+    a $3$-cocycle on $M$, then $\psi^* u - \varphi^* u$ is a $3$-coboundary on
+    $M'$; hence $\langle \varphi^* u, [M'] \rangle$ is invariant along finite
+    contiguity chains \textup{(\leandecl{contiguous\_isCobound3}{360},
+    \leandecl{eval3\_contigChain}{447})}.
+  \item Let $(\alt\,u)(w) = \sgn(\sigma_w)\,u(w \circ \sigma_w)$ when $w$ is
+    injective and sorted by $\sigma_w$, and $0$ otherwise
+    \textup{(\leandecl{altCochain}{613})}. There exist local operators
+    $h_k : C^{k+1}(V; R) \to C^k(V; R)$ \textup{(\leandecl{altHomotopy}{803})}
+    such that $u - \alt\,u = \delta(h_{k-1} u) + h_k(\delta u)$ for $k \ge 1$
+    and $(h_k u)(w) = 0$ whenever $u$ vanishes on $\im(w)^{k+2}$
+    \textup{(\leandecl{altHomotopy\_zero\_on}{891},
+    \leandecl{altHomotopy\_spec}{915})}; hence $u - \alt\,u$ is a $3$-coboundary
+    for every $3$-cocycle $u$ \textup{(\leandecl{isCobound3\_sub\_alt}{960})}.
+  \item Two $3$-cocycles $u_1, u_2$ on $M$ are cohomologous on $M$ if and only
+    if $\langle u_1, [M] \rangle = \langle u_2, [M] \rangle$
+    \textup{(\leandecl{isCobound3\_\allowbreak of\_\allowbreak eval3\_\allowbreak zero}{1088},
+    \leandecl{isCobound3\_\allowbreak sub\_\allowbreak of\_\allowbreak eval3\_\allowbreak eq}{1139})}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Claim~(1) pairs each $(t, i)$ with $(t', i')$ using orientation cancellation.
+Claim~(2) uses the prism operator
+$(Hu)(w_0, w_1, w_2) = \sum_{r=0}^2 (-1)^r
+u(\varphi(w_0), \dots, \varphi(w_r), \psi(w_r), \dots, \psi(w_2))$, telescoping
+$\delta u$ on four $5$-tuples in $\varphi(\im(w)) \cup \psi(\im(w))$. In~(3),
+the cone $(c_m u)(w_0, \dots, w_k) = u(m, w_0, \dots, w_k)$ satisfies
+$u = \delta(c_m u) + c_m(\delta u)$ (\leandecl{cobound\_coneCochain}{784}), and
+$\delta(\alt\,v) = \alt(\delta v)$ (\leandecl{cobound\_altCochain}{640}). Set
+$h_0 = 0$ and $(h_k u)(w) = (c_m u - \alt(c_m u) - \delta(h_{k-1}(c_m u)))(w)$
+for $m = \min_i w_i$; cone comparison across $\min_j(w \circ
+\mathrm{succAbove}_i)_j \ge m$ gives the homotopy identity and locality by
+induction on $k$. In~(4), replacing $u = u_1 - u_2$ by $\alt\,u$ decomposes
+$\alt\,u = \sum_{t \in M.\tets} \varepsilon(t) u(t) e_t$ in the elementary
+alternating $3$-cochains $e_t$. Across any paired face $(t_1, i) \leftrightarrow
+(t_2, j)$ with shared $2$-face $f$, the elementary alternating $2$-cochain $e_f$
+obeys $\delta e_f = \varepsilon(t_1)(-1)^i(e_{t_1} - e_{t_2})$ on $M$
+(\leandecl{cobound\_elemAlt2\_strictMono}{972}); dual-graph connectedness makes
+every $e_t - e_{t_*}$ exact, so $\langle u, [M] \rangle = 0$ makes $\alt\,u$
+exact.
+\end{proof}
+
+The base manifold $K_0 = \partial\Delta^4$ (\leandecl{sphere3}{1168}) on
+$V_0 = \{0, 1, 2, 3, 4\}$ has the five $3$-simplices
+$t_r = \mathrm{succAbove}_r$ with $\varepsilon(t_r) = (-1)^r$, fundamental
+$3$-cocycle $\omega_0 = \mathbf{1}_{\{(1,2,3,4)\}}$ (\leandecl{omega0}{1243})
+obeying $\langle \omega_0, [K_0] \rangle = 1$ (\leandecl{eval3\_omega0}{1251}),
+and $H^1(K_0; R) = 0$ (\leandecl{sphere3\_h1\_zero}{1264}) via the primitive
+$f(v) = z(0, v)$, as every $\{0, v, w\}$ has size at most $3$ and is a simplex
+of $K_0$.
+
+\section{Simplicial lens spaces $L(p, 1)$ and punctured blocks
+  $W_p$}\label{sec:lens}
+
+Fix an integer $p \ge 2$. Let $C_{3p}$ be the cycle on $\Z/(3p)\Z$ with edges
+$\{x, x + 1\}$; the simplicial join $J_p = C_{3p} * C_{3p}$ triangulates $S^3$
+into $9p^2$ tetrahedra
+$\tau_{i,j} = \{(0, i), (0, i + 1), (1, j), (1, j + 1)\}$, with free
+$\Z/p\Z$-action $T_k(b, x) = (b, x + 3k \bmod 3p)$. In the barycentric
+subdivision $\sd(J_p)$, vertices are nonempty join simplices $v = (s_0, s_1)$
+(each $s_b$ empty, $\{x\}$, or $\{x, x + 1\}$), and $3$-simplices are strict
+chains $v_{i,j,\sigma}(d) = \{\mathrm{pt}_{i,j}(\sigma(r)) : r \le d\}$ for
+$(i, j, \sigma) \in (\Z/3p\Z)^2 \times S_4$ and
+$\mathrm{pt}_{i,j} = ((0, i), (0, i + 1), (1, j), (1, j + 1))$. Since
+$1 < 3 \le 3p - 1$, no simplex of $J_p$ contains two distinct points in one
+$\Z/p\Z$-orbit, so $T_{k_1}(u) \subseteq v$ and $T_{k_2}(u) \subseteq v$ force
+$k_1 \equiv k_2 \pmod{p}$.
+
+Define the anchor $a(v) \in \{0, \dots, 3p - 1\}$ as the base index of $s_0$ if
+$s_0 \ne \emptyset$ and of $s_1$ otherwise, and the level
+$\ell(v) = \lfloor a(v)/3 \rfloor \in \{0, \dots, p - 1\}$, so
+$\ell(T_k v) = (\ell(v) + k) \bmod p$. Each orbit has a unique level-$0$
+representative $[v] = T_{p - \ell(v)}(v)$. Ordering the set $\cV_p$ of level-$0$
+vertices (\leandecl{LensV}{1585}) by cardinality and then lexicographically
+yields the quotient triangulation $L_p \cong L(p, 1)$ (\leandecl{lensMan}{2539})
+with $3 \cdot 3p \cdot 24 = 216p$ strictly increasing tetrahedra
+$t_{i,j,\sigma}(d) = [v_{i,j,\sigma}(d)]$ ($i \in \{0, 1, 2\}$,
+$0 \le j < 3p$, $\sigma \in S_4$; \leandecl{lensTet}{1723}), signs
+$\varepsilon(t_{i,j,\sigma}) = \sgn(\sigma)$, and explicit face pairing
+(\leandecl{lensParamPartner}{1784}): right multiplication by $(d\ d+1)$ for
+$d < 3$, and switching to the adjacent join tetrahedron (wrapping
+$(2, j) \leftrightarrow (0, j - 3)$ when crossing $(0, 2)$) for $d = 3$. Set
+$\sigma_0 = t_{0,0,\id}$ and form the punctured block $W_p$ with tetrahedra
+$L_p.\tets \setminus \{\sigma_0\}$ ($216p - 1$ tetrahedra).
+
+\begin{proposition}[Simplicial lens space and punctured
+  block]\label{prop:lens}
+For every $p \ge 2$, $L_p$ is an oriented simplicial $3$-pseudomanifold on
+$\cV_p$ \textup{(\leandecl{lensMan}{2539})}, the dual graph of $W_p$ is
+connected \textup{(\leandecl{wp\_param\_dual\_conn}{2397})}, every simplex of
+$L_p$ of size at most $3$ (and only subsets of $\im(\sigma_0)$ of size at most
+$3$) is a simplex of $W_p$ \textup{(\leandecl{wp\_full\_boundary}{2716})}, and
+each partner $(q_d, j_d)$ of $(\sigma_0, d)$ lies in $W_p$ with
+$q_d(j_d) \notin \im(\sigma_0)$
+\textup{(\leandecl{wp\_partner\_sig0\_mem}{2676},
+\leandecl{wp\_\allowbreak collar\_\allowbreak fourth\_\allowbreak not\_\allowbreak mem}{2731})}.
+\end{proposition}
+
+\begin{proof}
+Since $i \in \{0, 1, 2\}$, $t_{i,j,\sigma}(3)$ has level $0$ and determines
+$(i, j)$, and the inclusion chain determines $\sigma$
+(\leandecl{lensTet\_inj}{1745}); face matching, uniqueness, and sign
+cancellation follow from orbit-shift uniqueness. In $W_p$, every fiber
+$(i, j) \ne (0, 0)$ is connected via adjacent transpositions in $S_4$ and linked
+by $i$- and $j$-shifts (since $3p \ge 6$), while each $(0, 0, \sigma)$ with
+$\sigma \ne \id$ moves in $S_4$ without hitting $\id$ to exit $(0, 0)$ across
+$d = 3$. Each $(\sigma_0, d)$ pairs with $(q_d, j_d)$ at a distinct $(i, j)$, so
+$q_d \in W_p$, every proper subset of $\im(\sigma_0)$ lies in some $q_d$, and
+$q_d(j_d) \notin \im(\sigma_0)$ by strict monotonicity.
+\end{proof}
+
+For $u, v \in \cV_p$, define $\bar{\alpha}(u, v) \in \{0, \dots, p - 1\}$
+(\leandecl{alphaNat}{2751}) to be $k$ if $T_k(u) \subseteq v$,
+$(p - k) \bmod p$ if $T_k(v) \subseteq u$ and $u \ne v$, and $0$ otherwise, so
+$\bar{\alpha}([s_0], [s_1]) = (\ell(s_1) + p - \ell(s_0)) \bmod p$ whenever
+$s_0 \subseteq s_1$ or $s_1 \subseteq s_0$ (\leandecl{alphaNat\_canonV}{2764}).
+Define $\alpha_p \in C^1(\cV_p; \F_p)$ and its Bockstein
+$\beta_p \in C^2(\cV_p; \F_p)$ (\leandecl{alphaP}{2898},
+\leandecl{betaP}{2902}) by $\alpha_p(w_0, w_1) = \bar{\alpha}(w_0, w_1) \bmod p$
+and
+\[
+  \beta_p(w_0, w_1, w_2)
+    = \frac{\bar{\alpha}(w_1, w_2) - \bar{\alpha}(w_0, w_2)
+        + \bar{\alpha}(w_0, w_1)}{p} \bmod p.
+\]
+
+\begin{proposition}[Mod-$p$ cup product and $H^1(W_p)$]\label{prop:cup}
+Let $p \ge 2$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $\alpha_p$ and $\beta_p$ are cocycles on $L_p$ vanishing identically on
+    $\im(\sigma_0)$, and $\langle \alpha_p \smile \beta_p, [L_p] \rangle = 1$ in
+    $\F_p$ \textup{(\leandecl{alphaP\_isCocycle}{2931},
+    \leandecl{betaP\_isCocycle}{2949}, \leandecl{alphaP\_sig0\_zero}{2975},
+    \leandecl{betaP\_sig0\_zero}{2985},
+    \leandecl{eval3\_alphaP\_cup\_betaP}{3045})}.
+  \item For every prime $r \ne p$, every $1$-cocycle on $W_p$ over $\F_r$ is a
+    $1$-coboundary on $W_p$ \textup{(\leandecl{wp\_h1\_ne}{3634})}; for
+    $R = \F_p$, every $1$-cocycle $z$ on $W_p$ differs from $c\,\alpha_p$ by a
+    $1$-coboundary for some $c \in \F_p$
+    \textup{(\leandecl{wp\_h1\_eq}{3658})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), lifting any simplex to a chain gives
+$\delta_{\Z}\bar{\alpha} \equiv 0 \pmod{p}$ (so $\delta\alpha_p = 0$ and
+$\bar{\beta} = p^{-1}\delta_{\Z}\bar{\alpha}$ is integral) and
+$p\,\delta_{\Z}\bar{\beta} = \delta_{\Z}^2\bar{\alpha} = 0$, so
+$\delta\beta_p = 0$. All vertices of $v_{0,0,\id}$ have anchor in $\{0, 1\}$ and
+level $0$, so $\alpha_p$ and $\beta_p$ vanish on $\im(\sigma_0)$. On
+$t_{i,j,\sigma}$, let $l_d = \ell(v_{i,j,\sigma}(d))$ (with $l_3 = 0$). Then
+$\bar{\beta}(w_1, w_2, w_3) = 1$ if $l_2 > 0$ and ($l_1 = 0$ or $l_1 > l_2$),
+and $0$ otherwise (\leandecl{betaInt\_carry}{2997}). If $i \in \{0, 1\}$, $v_2$
+meets $\{(0, i), (0, i + 1)\}$ and has $l_2 = 0$. If $i = 2$, $l_2 > 0$ forces
+$\sigma(3) = 0$ and $l_2 = 1$; then $l_1 \ne 1$ forces $\sigma(2) = 1$ and
+$l_1 = \lfloor j/3 \rfloor \ne 1$; finally $l_0 \ne l_1$ forces
+$\sigma = (3, 2, 1, 0)$ (even, $\sgn(\sigma) = +1$) and $j = 3t + 2$ with
+$t \in \{0, \dots, p - 1\} \setminus \{1\}$, giving $l_0 = (t + 1) \bmod p$ and
+$\alpha_p(w_0, w_1) = -1$. Summing the $p - 1$ surviving terms yields
+$(p - 1)(-1) = 1 - p \equiv 1 \pmod{p}$.
+
+For~(2), since $W_p$ retains the $2$-skeleton of $L_p$, the pullback
+$\tilde{z}(s_0, s_1) = z([s_0], [s_1])$ integrates explicitly on the simply
+connected join $\sd(J_p)$ from basepoint $o = \{(0, 0)\}$ (via join edges
+$\{(0, x), (1, y)\}$ and join triangles) to $F : \sd(J_p)^{(0)} \to R$ with
+$\tilde{z}(s_0, s_1) = F(s_1) - F(s_0)$ for $s_0 \subseteq s_1$ and constant
+deck period $F(T_1 s) - F(s) = c$ obeying $p c = 0$
+(\leandecl{wp\_cocycle\_lift}{3415}). Setting $f(u) = F(u)$ on $\cV_p$ gives
+$z([s_0], [s_1]) = f([s_1]) - f([s_0]) + (\ell(s_1) - \ell(s_0)) c$. For prime
+$r \ne p$, $p \in \F_r^\times$ forces $c = 0$; for $R = \F_p$,
+$(\ell(s_1) - \ell(s_0)) \bmod p = \alpha_p([s_0], [s_1])$.
+\end{proof}
+
+\section{All-simplex lens surgery and barycentric subdivision}\label{sec:surg}
+
+Given an oriented simplicial $3$-pseudomanifold $M$ on $V$ and integers
+$p(t) \ge 2$ for $t \in M.\tets$, form the linearly ordered vertex set
+$\widehat{V} = V \sqcup \bigsqcup_{t \in M.\tets}
+(\cV_{p(t)} \setminus \im(\sigma_0))$ (\leandecl{SurgV}{3695}) with injective
+block embeddings $e_t : \cV_{p(t)} \to \widehat{V}$ (\leandecl{surgEmb}{3710})
+sending $\sigma_0(d) \mapsto t(d)$ and $u \notin \im(\sigma_0) \mapsto (t, u)$.
+The \emph{all-simplex lens surgery} $\widehat{M} = \Surg(M, p)$
+(\leandecl{surgMan}{4526}) has tetrahedra $\sort(e_t \circ q)$ for
+$t \in M.\tets$ and $q \in W_{p(t)}$ (\leandecl{surgTet}{3747}) with signs
+$\varepsilon(t)\varepsilon_{L_{p(t)}}(q)\sgn(\sigma_{t,q})$, keeping internal
+faces of $W_{p(t)}$ and gluing the partner of $(\sigma_0, d)$ in $W_{p(t)}$ to
+the partner of $(\sigma_0, d')$ in $W_{p(t')}$ across each paired face
+$(t, d) \leftrightarrow (t', d')$ of $M$. By Proposition~\ref{prop:lens},
+$\widehat{M}$ is an oriented simplicial $3$-pseudomanifold.
+
+Define the simplicial pinch $\varpi : \widehat{V} \to V$
+(\leandecl{surgSimp}{4552}) by $\varpi(v) = v$ on $V$ and
+$\varpi(t, u) = t(0)$. For $t_0 \in M.\tets$ with $p_0 = p(t_0)$, extend
+$\alpha_{p_0}$ and $\beta_{p_0}$ by zero outside $\im(e_{t_0})$
+(\leandecl{zeroExt}{4804}) to $\tilde{\alpha}_{t_0} \in C^1(\widehat{V};
+\F_{p_0})$ and $\tilde{\beta}_{t_0} \in C^2(\widehat{V}; \F_{p_0})$
+(\leandecl{alphaExt}{4944}, \leandecl{betaExt}{4948}), and let
+$E_{t_0} = \widehat{V} \setminus \{(t_0, u) : u \notin \im(\sigma_0)\}$.
+
+\begin{proposition}[Cohomology of all-simplex lens surgery]\label{prop:surg}
+Assume $p(t)$ is an odd prime for every $t \in M.\tets$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $\varpi$ is simplicial and
+    $\langle \varpi^* u, [\widehat{M}] \rangle = -\langle u, [M] \rangle$ for
+    every $3$-cocycle $u$ on $M$ \textup{(\leandecl{eval3\_surgSimp}{4726})}.
+  \item For each $t_0 \in M.\tets$, $\tilde{\alpha}_{t_0}$ and
+    $\tilde{\beta}_{t_0}$ are cocycles on $\widehat{M}$ vanishing on $E_{t_0}$,
+    and $\langle \tilde{\alpha}_{t_0} \smile \tilde{\beta}_{t_0},
+    [\widehat{M}] \rangle = \varepsilon(t_0) \in \{\pm 1\} \subseteq
+    \F_{p_0}^\times$ \textup{(\leandecl{alphaExt\_on\_extVerts}{4962},
+    \leandecl{betaExt\_on\_extVerts}{4967},
+    \leandecl{eval3\_\allowbreak alphaExt\_\allowbreak cup\_\allowbreak betaExt}{4972})}.
+  \item For any prime $r$ with $p(t) \ne r$ for all $t$, surgery preserves
+    $H^1(-; \F_r) = \F_r \cdot [a_0]$ via $\varpi^* a_0$ (including $a_0 = 0$;
+    \textup{\leandecl{surg\_h1\_preserve}{5079}}). If $H^1(M; \F_{p_0}) = 0$ and
+    $p(t) \ne p_0$ for all $t \ne t_0$, then
+    $H^1(\widehat{M}; \F_{p_0}) = \F_{p_0} \cdot [\tilde{\alpha}_{t_0}]$
+    \textup{(\leandecl{surg\_h1\_create}{5097})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In~(1), pass to $\alt\,u$ by Lemma~\ref{lem:cochain}(3): a block simplex
+$(t, q)$ has injective $\varpi \circ e_t \circ q$ solely when $(q, j_0)$ is the
+partner of $(\sigma_0, 0)$, where $\varepsilon_{L_{p(t)}}(q) = -(-1)^{j_0}$
+contributes $-\varepsilon(t) u(t)$. In~(2), Proposition~\ref{prop:cup}(1) shows
+zero-extension commutes with $\delta$ on $\widehat{M}$
+(\leandecl{zeroExt\_cobound}{4849}) and vanishes on $E_{t_0}$; locality of $h_2$
+for $u = \alpha_{p_0} \smile \beta_{p_0}$ makes
+$\tilde{u} - \widetilde{\alt\,u} = \delta(\widetilde{h_2 u})$ exact, leaving
+$\varepsilon(t_0)\langle u, [L_{p_0}] \rangle = \varepsilon(t_0)$. In~(3),
+subtracting $c\,\varpi^* a_0$ (from $z|_V$) or $c\,\tilde{\alpha}_{t_0}$ (from
+$e_{t_0}^* z$ via Proposition~\ref{prop:cup}(2)) leaves $z|_V = \delta g$ and
+$e_t^* z = \delta f_t$ for all $t$ (Proposition~\ref{prop:cup}(2)); shifting
+each $f_t$ by $g(t(0)) - f_t(\sigma_0(0))$ matches $g$ on all of $\im(\sigma_0)$
+and glues to a global primitive (\leandecl{surg\_h1\_glue}{5008}).
+\end{proof}
+
+For any oriented simplicial $3$-pseudomanifold $M$ on $V$, its barycentric
+subdivision $\sd(M)$ (\leandecl{sdMan}{5460}) on the nonempty simplices
+$\Sd(M)$ (\leandecl{SdV}{5130}, ordered by cardinality) has tetrahedra
+$t_\sigma(d) = \{t(\sigma(r)) : r \le d\}$ ($t \in M.\tets$, $\sigma \in S_4$)
+with signs $\varepsilon(t)\sgn(\sigma)$.
+
+\begin{lemma}[Minimum-vertex projection]\label{lem:sd}
+The simplicial map $\rho : \Sd(M) \to V$, $\rho(s) = \min s$
+\textup{(\leandecl{sdProj}{5635})}, obeys
+$\langle \rho^* u, [\sd(M)] \rangle = \langle u, [M] \rangle$ for every
+$3$-cocycle $u$ \textup{(\leandecl{eval3\_sdProj}{5648})}, and pulls back any
+single generator $a_0$ of $H^1(M; R)$ (including $a_0 = 0$) to a generator
+$\rho^* a_0$ of $H^1(\sd(M); R)$ \textup{(\leandecl{sd\_h1\_preserve}{5726},
+\leandecl{sd\_h1\_zero}{5863})}.
+\end{lemma}
+
+\begin{proof}
+Since $d \mapsto \rho(t_\sigma(d))$ is non-increasing, it is injective only for
+the even reversal $\sigma = (3, 2, 1, 0)$, giving $\langle \rho^* u, [\sd(M)]
+\rangle = \langle u, [M] \rangle$. For any $1$-cocycle $z$ on $\sd(M)$, setting
+$u(v, w) = z(\{v\}, \{v, w\}) - z(\{w\}, \{v, w\})$ defines a $1$-cocycle on
+$M$ obeying $u(v, w) = z(\{v\}, S) - z(\{w\}, S)$ whenever $v, w \in S$; writing
+$u - c\,a_0 = \delta g$ and $f(s) = g(\rho(s)) + z(\{\rho(s)\}, s)$ yields
+$z - c\,\rho^* a_0 = \delta f$ on $\sd(M)$.
+\end{proof}
+
+\section{Geometric realizations and the inverse-limit Peano
+  continuum}\label{sec:tower}
+
+The geometric realization of $M$ on $V$ is the compact metrizable subspace
+$|M| = \{x \in [0, 1]^V : \sum_{v \in V} x(v) = 1,\ \supp(x) \text{ a simplex
+of } M\}$ (\leandecl{Geom}{5872}), with standard vertices $e_v$
+(\leandecl{geomVert}{5937}) and closed subcomplexes
+$|M|_P = \{x \in |M| : \supp(x) \subseteq P\}$ (connected whenever the induced
+$1$-skeleton on $P$ is nonempty and connected). Define two continuous surjective
+simplexwise-affine bonding maps:
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt,topsep=3pt]
+  \item $q_{\mathrm{surg}} : |\widehat{M}| \to |M|$
+    (\leandecl{surgPinch}{6089}, \leandecl{surgPinch\_surjective}{6124}),
+    mapping $v \in V \mapsto e_v$ and
+    $(t, u) \mapsto \frac{1}{4}\sum_{d=0}^3 e_{t(d)}$ (to lift $z$ on $t$ with
+    minimum weight $c_{d_0} = z(t(d_0))$, put weight $4 c_{d_0}$ on the interior
+    vertex of the partner of $(\sigma_0, d_0)$ and $c_d - c_{d_0}$ on $t(d)$ for
+    $d \ne d_0$); it obeys $x(w) > 0 \Rightarrow
+    (q_{\mathrm{surg}}(x))(\varpi(w)) > 0$ and
+    $q_{\mathrm{surg}}^{-1}(|M|_{\im(t_0)}) = |\widehat{M}|_{\im(e_{t_0})}$
+    (\leandecl{surgPinch\_\allowbreak preimage\_\allowbreak tet}{6241}), preserving $1$-skeleton
+    connectedness (\leandecl{edgeConn\_\allowbreak surgEmb\_\allowbreak range}{6273});
+  \item $q_{\mathrm{sd}} : |\sd(M)| \to |M|$, defined by
+    $s \in \Sd(M) \mapsto \frac{1}{|s|}\sum_{v \in s} e_v$
+    (\leandecl{baryMap}{6356}, \leandecl{baryMap\_\allowbreak surjective}{6379}), which satisfies
+    $y(s) > 0 \Rightarrow (q_{\mathrm{sd}}(y))(\rho(s)) > 0$ and has preimage
+    $q_{\mathrm{sd}}^{-1}(|M|_P) = |\sd(M)|_{\{s : s \subseteq P\}}$
+    (\leandecl{baryMap\_\allowbreak preimage\_\allowbreak subGeom}{6475}), keeping $1$-skeleton
+    connectedness (\leandecl{edgeConn\_sd}{6500}).
+\end{itemize}
+
+\begin{lemma}[Mesh contraction]\label{lem:mesh}
+If $f(x) = \sum_{v \in V} x(v) g(v)$ on $|M|$ satisfies $|g(v_1) - g(v_2)| \le D$
+on every $1$-simplex of $M$, then $f \circ q_{\mathrm{surg}}$ and
+$f \circ q_{\mathrm{sd}}$ are simplexwise-affine with edge bounds $D$ and
+$\frac{3}{4} D$, respectively \textup{(\leandecl{affineDiam\_surgPinch}{6552},
+\leandecl{affineDiam\_baryMap}{6610})}.
+\end{lemma}
+
+\begin{proof}
+Convexity gives $D$ for $q_{\mathrm{surg}}$. For $s_1 \subseteq s_2$ in $\Sd(M)$
+with $1 \le c_1 = |s_1| \le c_2 = |s_2| \le 4$ and $v_0 \in s_1$,
+$|c_1^{-1}\sum_{s_1} g - c_2^{-1}\sum_{s_2} g| \le
+((c_1^{-1} - c_2^{-1})(c_1 - 1) + c_2^{-1}(c_2 - c_1)) D \le \frac{3}{4} D$,
+with equality at $(c_1, c_2) \in \{(1, 4), (2, 4)\}$.
+\end{proof}
+
+Construct the tower $(K_n, B_n)_{n \ge 0}$ (\leandecl{TowerStage}{6746},
+\leandecl{tower}{6766}) recursively from $K_0 = \partial\Delta^4$ and $B_0 = 3$:
+using the infinitude of primes, assign strictly increasing odd primes
+$p_n(t) \ge B_n$ to all $t \in K_n.\tets$, set $B_{n+1} > \max_t p_n(t)$ (so all
+$p_n(t)$ are pairwise distinct across all $(n, t)$;
+\leandecl{tower\_prime\_ne}{6788}), and define
+\[
+  \widehat{K}_{n+1} = \Surg(K_n, p_n), \quad
+  K_{n+1} = \sd(\widehat{K}_{n+1}), \quad
+  \pi_n = q_{\mathrm{surg}} \circ q_{\mathrm{sd}} : |K_{n+1}| \to |K_n|,
+\]
+with simplicial companion $\varpi_n = \varpi \circ \rho : V_{n+1} \to V_n$,
+iterated maps $\pi_{k,m}$ and $\varpi_{k,m}$ ($k \le m$), and
+$\hat{\varpi}_{n,m} = \rho \circ \varpi_{n+1,m} : V_m \to \widehat{V}_{n+1}$
+($m \ge n + 1$). Form the inverse limit (\leandecl{PeanoX}{7296})
+\[
+  X = \Bigl\{x = (x_n)_{n \ge 0} \in \prod_{n=0}^\infty |K_n| :
+    \pi_n(x_{n+1}) = x_n \text{ for all } n \ge 0\Bigr\}
+\]
+with the product subspace topology, and level-$n$ cells
+$C(n, t) = \{x \in X : \supp(x_n) \subseteq \im(t)\}$
+(\leandecl{cellSet}{7404}).
+
+\begin{proposition}[Peano continuum and tower cohomology]\label{prop:tower}
+The inverse limit $X$ and tower $(K_n)_{n \ge 0}$ satisfy:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item for $k \le m$, any $x_m, y_m \in |K_m|$ in one $3$-simplex satisfy
+    $\|\pi_{k,m}(x_m) - \pi_{k,m}(y_m)\|_\infty \le (3/4)^{m-k}$
+    \textup{(\leandecl{projGeom\_\allowbreak mesh}{6887})}, and the space $X$ is a
+    nondegenerate Peano continuum
+    \textup{(\leandecl{peanoX\allowbreak Compact}{7381},
+    \leandecl{peanoXConnected}{7664},
+    \leandecl{peanoX\allowbreak LocConnected}{7696},
+    \leandecl{peanoX\allowbreak Metrizable}{7301}, and
+    \leandecl{peanoX\allowbreak Nontrivial}{7388})};
+  \item for $n \ge 0$, $t_0 \in K_n.\tets$ with $p = p_n(t_0)$, and
+    $m \ge n + 1$, one has
+    $\langle \varpi_{0,m}^* \omega_0, [K_m] \rangle = (-1)^m$
+    \textup{(\leandecl{eval3\_\allowbreak projSimp\_\allowbreak omega0}{6914})},
+    $\langle \hat{\varpi}_{n,m}^* u, [K_m] \rangle =
+    (-1)^{m-(n+1)}\langle u, [\widehat{K}_{n+1}] \rangle$
+    \textup{(\leandecl{eval3\_\allowbreak hatProjSimp}{6943})}, and
+    $H^1(K_m; \F_p) = \F_p \cdot [\hat{\varpi}_{n,m}^* \tilde{\alpha}_{t_0}]$
+    \textup{(\leandecl{tower\_\allowbreak h1\_\allowbreak gen}{6979})};
+  \item there exists $P_{n,t_0,m} \subseteq V_m$
+    \textup{(\leandecl{cellPair}{7148})} such that
+    $\supp(\pi_{n,m}(e_u)) \subseteq \im(t_0)$ for all $u \in P_{n,t_0,m}$
+    \textup{(\leandecl{cellPair\_subGeom}{7164})} and
+    $\hat{\varpi}_{n,m}^* \tilde{\alpha}_{t_0}$ is not a $1$-coboundary on the
+    subcomplex induced by $P_{n,t_0,m}$
+    \textup{(\leandecl{cellPair\_\allowbreak not\_\allowbreak cobound}{7204})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In~(1), the mesh bound follows from Lemma~\ref{lem:mesh}. As a closed subspace
+of $\prod_n |K_n|$, $X$ is compact and metrizable, and surjectivity of $\pi_n$
+lifts every $z \in |K_m|$ to $X$ (\leandecl{peanoX\_lift}{7326}), giving
+$|X| \ge 2$. Each $C(n, t)$ is an inverse limit of nonempty compact connected
+subcomplexes $|K_{n+d}|_{Q_d}$ with surjective projections, hence connected
+(\leandecl{isConnected\_cellSet}{7408}); dual-graph connectedness of $K_0$
+makes $X = \bigcup_{t \in K_0.\tets} C(0, t)$ connected. Given $x \in X$ and a
+cylinder neighborhood $\{y : \|y_i - x_i\|_\infty < \varepsilon\ (i \in I)\}$,
+choosing $m$ with $(3/4)^{m-i} < \varepsilon$ ($i \in I$) puts the connected
+neighborhood $\bigcup \{C(m, t) : \supp(x_m) \subseteq \im(t)\}$ of $x$ inside
+it (containing $X \setminus \bigcup \{C(m, t) : \supp(x_m) \nsubseteq \im(t)\}$),
+so $X$ is locally connected.
+
+Claim~(2) follows by induction from $H^1(K_0; \F_p) = 0$, distinctness of all
+$p_{n'}(t')$, Proposition~\ref{prop:surg}(1),(3), and Lemma~\ref{lem:sd}. For
+(3), propagate $(P, B)$ from $(\im(e_{t_0}), \im(t_0))$ in $\widehat{K}_{n+1}$
+by $(P, B) \mapsto (\{s \subseteq P\}, \{s \subseteq B\})$ under $\sd$ and
+adding interior vertices of $3$-simplices in $P$ under $\Surg$
+(\leandecl{SubPair}{7011}): $B \subseteq P$ stays nonempty and $1$-skeleton
+connected, no edge joins $P \setminus B$ to $V_m \setminus P$,
+$\hat{\varpi}_{n,m}(B \cup (V_m \setminus P)) \subseteq E_{t_0}$, and
+$\pi_{n,m}(|K_m|_P) \subseteq |K_n|_{\im(t_0)}$. If
+$\hat{\varpi}_{n,m}^* \tilde{\alpha}_{t_0} = \delta f$ on $P$, then $f$ is
+constant ($= c_0$) on $B$ (since $\tilde{\alpha}_{t_0}|_{E_{t_0}} = 0$), so
+extending $F = f - c_0$ on $P$ by $0$ outside $P$ yields
+$\hat{\varpi}_{n,m}^* \tilde{\alpha}_{t_0} = \delta F$ globally on $K_m$,
+forcing $0 = \langle \hat{\varpi}_{n,m}^*(\tilde{\alpha}_{t_0} \smile
+\tilde{\beta}_{t_0}), [K_m] \rangle = (-1)^{m-(n+1)}\varepsilon(t_0) \in
+\{\pm 1\}$ in $\F_p$ by Lemma~\ref{lem:cochain}(1),
+Proposition~\ref{prop:surg}(2), and~(2), contradiction.
+\end{proof}
+
+\section{Cup-product rigidity and proofs of the main
+  results}\label{sec:rigidity}
+
+\begin{lemma}[Open-star approximation and homotopy on
+  $|K_0|$]\label{lem:approx}
+The following approximation properties hold:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item if $W$ is finite and $G : X \times W \to \R$ is continuous in $X$ with
+    $\max_{w \in W} G(x, w) > 0$ for all $x \in X$, then for any $m_0$ there
+    exist $m \ge m_0$ and $\varphi : V_m \to W$ obeying
+    $x_m(u) > 0 \Rightarrow G(x, \varphi(u)) > 0$; for $G(x, w) = F(x)(w)$ with
+    $F : X \to |L|$ continuous, $\varphi$ is simplicial and any two such
+    approximations are contiguous \textup{(\leandecl{star\_approx}{7736},
+    \leandecl{contiguous\_of\_star}{7823})};
+  \item if $F : X \to |K_0|$ is continuous with $\|F(x) - x_0\|_\infty < 1/5$
+    for all $x \in X$, then there exists $m_0$ such that for all $m \ge m_0$,
+    any open-star approximations $\varphi_0, \varphi_1 : V_m \to V_0$ of
+    $x \mapsto x_0$ and $F$ are joined by a finite contiguity chain
+    \textup{(\leandecl{sphere3\_close\_contig}{7846})}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), cover $X$ by finitely many half-radius cylinders on which some
+$G(\cdot, w_a) > 0$, and choose $m \ge m_0$ so that $2(3/4)^{m-i}$ is below the
+Lebesgue half-radius (Proposition~\ref{prop:tower}(1)); assigning $\varphi(u) =
+w_a$ from a cylinder meeting $\{y : y_m(u) > 0\}$ gives~(1), with simpliciality
+and contiguity verified by lifting simplex barycenters. For~(2), set
+$z(x, s) = (1 - s)x_0 + s F(x)$ and $\mu(x, s) = \min_{v \in V_0} z(x, s)(v)$
+for $s \in [0, 1]$. Choosing $v_0 \in V_0$ with $x_0(v_0) = 0$
+(\leandecl{geom\_sphere3\_exists\_zero}{7839}) gives $\mu(x, s) < 1/5$, so
+$H(x, s)(v) = (z(x, s)(v) - \mu(x, s))/(1 - 5\mu(x, s))$ is a continuous
+homotopy $X \times [0, 1] \to |K_0|$ from $x \mapsto x_0$ to $F$. Partitioning
+$[0, 1]$ into $K$ steps of uniform variation below $1/10$ ensures
+$\max_v \min(H(x, k/K)(v), H(x, (k + 1)/K)(v)) > 1/10 > 0$; applying~(1) to each
+step and pulling back to $m \ge m_0 = \max_{k < K} m_k$ links $\varphi_0$ to
+$\varphi_1$.
+\end{proof}
+
+\begin{theorem}[Uniform rigidity of $\id_X$;
+  \leandecl{eq\_id\_of\_close}{8040}]\label{thm:rigid}
+Every $g \in C(X, X)$ obeying $\|(g(x))_0 - x_0\|_\infty < 1/5$ for all
+$x \in X$ satisfies $g = \id_X$.
+\end{theorem}
+
+\begin{proof}
+Let $m_0$ be given by Lemma~\ref{lem:approx}(2) for $F(x) = (g(x))_0$. We first
+claim that for every $n \ge 0$ and $t_0 \in K_n.\tets$, some $y \in C(n, t_0)$
+satisfies $g(y) \in C(n, t_0)$. Suppose not, and put
+$\widehat{F}(x) = q_{\mathrm{sd}}((g(x))_{n+1}) \in |\widehat{K}_{n+1}|$. For
+$y \in C(n, t_0)$, no interior vertex $(t_0, u)$ can belong to
+$\supp(\widehat{F}(y))$ (else $\supp(\widehat{F}(y)) \subseteq \im(e_{t_0})$ and
+$(g(y))_n = q_{\mathrm{surg}}(\widehat{F}(y)) \in |K_n|_{\im(t_0)}$), so
+$\supp(\widehat{F}(y)) \subseteq E_{t_0}$. Pick $m \ge \max(m_0, n + 1)$ and an
+open-star approximation $\varphi : V_m \to \widehat{V}_{n+1}$ of $\widehat{F}$
+(Lemma~\ref{lem:approx}(1)). Lifting $e_u$ for each $u \in P_{n,t_0,m}$
+(Proposition~\ref{prop:tower}(3)) shows $\varphi(P_{n,t_0,m}) \subseteq E_{t_0}$.
+Set $p = p_n(t_0)$. By Proposition~\ref{prop:tower}(2),
+$\varphi^* \tilde{\alpha}_{t_0} - c\,\hat{\varpi}_{n,m}^* \tilde{\alpha}_{t_0} =
+\delta f$ on $K_m$ for some $c \in \F_p$; as
+$\varphi^* \tilde{\alpha}_{t_0} = 0$ on $P_{n,t_0,m}$
+(Proposition~\ref{prop:surg}(2)), Proposition~\ref{prop:tower}(3) forces
+$c = 0$, whence $\langle \varphi^*(\tilde{\alpha}_{t_0} \smile
+\tilde{\beta}_{t_0}), [K_m] \rangle = 0$. Yet for
+$\psi_n = \varpi_{0,n} \circ \varpi : \widehat{V}_{n+1} \to V_0$ and
+$\eta = (-1)^{n+1}\varepsilon(t_0) \in \{\pm 1\}$,
+Propositions~\ref{prop:surg}(1)--(2) and~\ref{prop:tower}(2) with
+Lemma~\ref{lem:cochain}(4) make
+$\tilde{\alpha}_{t_0} \smile \tilde{\beta}_{t_0} - \eta\,\psi_n^* \omega_0$
+exact on $\widehat{K}_{n+1}$, while $\psi_n \circ \varphi$ approximates $F$ and
+$\varpi_{0,m}$ approximates $x \mapsto x_0$, giving by
+Lemmas~\ref{lem:cochain}(1)--(2) and~\ref{lem:approx}(2)
+\[
+  0 = \bigl\langle \varphi^*(\tilde{\alpha}_{t_0} \smile \tilde{\beta}_{t_0}),
+        [K_m] \bigr\rangle
+    = \eta\,\bigl\langle (\psi_n \circ \varphi)^* \omega_0, [K_m] \bigr\rangle
+    = \eta\,\langle \varpi_{0,m}^* \omega_0, [K_m] \rangle
+    = \eta(-1)^m \in \{\pm 1\},
+\]
+contradicting $p \ge 3$.
+
+Now given $x \in X$, $k \ge 0$, and $\varepsilon > 0$, use continuity of $g$ at
+$x$ to pick finite $I \subseteq \N$ and $\delta > 0$ such that
+$\|y_i - x_i\|_\infty < \delta$ ($i \in I$) implies
+$\|(g(y))_k - (g(x))_k\|_\infty < \varepsilon/3$. Choose $m \ge \max(I \cup \{k\})$
+with $(3/4)^{m-i} < \min(\delta, \varepsilon/3)$ for $i \in I \cup \{k\}$, take
+$t_0 \in K_m.\tets$ with $x \in C(m, t_0)$, and pick $y \in C(m, t_0)$ with
+$g(y) \in C(m, t_0)$. Proposition~\ref{prop:tower}(1) gives
+$\|(g(x))_k - x_k\|_\infty \le \|(g(x))_k - (g(y))_k\|_\infty +
+\|(g(y))_k - y_k\|_\infty + \|y_k - x_k\|_\infty < \varepsilon$, so $g(x) = x$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:all}]
+Cover compact $X$ by finitely many open sets
+$\{x : \|x_0 - a_0\|_\infty < 1/20\}$ ($a \in A$), and define compact
+$B_a = \{x : \|x_0 - a_0\|_\infty \le 1/20\}$ and open
+$U_a = \{x : \|x_0 - a_0\|_\infty < 1/10\}$. The compact-open neighborhood
+$\Omega = \bigcap_{a \in A} \{g \in C(X, X) : g(B_a) \subseteq U_a\}$ contains
+$\id_X$, and every $g \in \Omega$ obeys
+$\|(g(x))_0 - x_0\|_\infty < 1/10 + 1/20 = 3/20 < 1/5$ for all $x \in X$, hence
+$g = \id_X$ by Theorem~\ref{thm:rigid} (\leandecl{isolated\_id\_peanoX}{8265}).
+Thus $\{\id_X\} = \Omega$ is open, giving Theorem~\ref{thm:main} and
+Corollary~\ref{cor:all}(1). If $\id_X$ were constant on a nonempty open set
+$V \subseteq X$, then $V = \{x\}$ would be nonempty clopen in Hausdorff
+connected $X$, contradicting $|X| \ge 2$; hence $\id_X \notin \LC(X, X)$, and
+openness of $\{\id_X\}$ yields $\id_X \notin \overline{\LC(X, X)}$ and
+$\overline{\LC(X, X)} \ne C(X, X)$, proving~(2). Finally, every point is fixed
+by $\id_X$, so $\CR(\id_X) = X$ is a nondegenerate (not zero-dimensional)
+continuum on the nonempty open set $\{\id_X\} \subseteq C(X, X)$, giving~(3).
+\end{proof}
+
+\section{Formal verification in Lean 4}\label{sec:lean}
+
+Theorem~\ref{thm:main} and Corollary~\ref{cor:all}(1)--(2) are formally verified
+in \leanid{Mathoverflow477462.lean}, an 8,434-line self-contained Lean~4 module
+(namespace \leanid{Mathoverflow477462}, 432 top-level declarations: 6 public and
+426 private) depending on only seven Mathlib imports:
+\begin{itemize}[leftmargin=2.2em,itemsep=1pt,topsep=3pt]
+  \item \texttt{Mathlib.Analysis.SpecificLimits.Basic},
+  \item \texttt{Mathlib.Data.Nat.Prime.Infinite},
+  \item \texttt{Mathlib.Data.ZMod.Basic},
+  \item \texttt{Mathlib.GroupTheory.Perm.Sign},
+  \item \texttt{Mathlib.Tactic.LinearCombination},
+  \item \texttt{Mathlib.Topology.CompactOpen}, and
+  \item \texttt{Mathlib.Topology.Metrizable.Basic}.
+\end{itemize}
+Table~\ref{tab:structure} records the module breakdown. Checking with
+\texttt{\#print axioms} confirms that all three exported theorems,
+\begin{itemize}[leftmargin=2.2em,itemsep=1pt,topsep=3pt]
+  \item \leandecl{exists\_peano\_continuum\_isolated\_id}{8345}
+    (Theorem~\ref{thm:main}),
+  \item \leandecl{exists\_peano\_continuum\_karasova\_vejnar}{8358}
+    (Corollary~\ref{cor:all}(1)--(2)), and
+  \item \leandecl{not\_mathoverflow\_477462}{8401}
+    (Corollary~\ref{cor:all}(1)),
+\end{itemize}
+depend solely on the standard Lean axioms \leanid{propext},
+\leanid{Classical.choice}, and \leanid{Quot.sound}.
+
+\begin{table}[ht]
+\centering
+\caption{Structure of \leanid{Mathoverflow477462.lean} (8,434 lines,
+432 declarations: 6 public, 426 private).}\label{tab:structure}
+\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Paper & Line range & Decls & Contents \\
+\midrule
+\S\ref{sec:pman} & 1--1147 & 95 &
+  Imports, \leanid{PMan3}, cochains, cup product, Lemma~\ref{lem:cochain} \\
+\S\ref{sec:pman} & 1148--1295 & 9 &
+  Base $3$-sphere $K_0 = \partial\Delta^4$, $\omega_0$, and $H^1(K_0) = 0$ \\
+\S\ref{sec:lens} & 1296--3693 & 111 &
+  Lens spaces $L_p$, blocks $W_p$, Propositions~\ref{prop:lens}--\ref{prop:cup} \\
+\S\ref{sec:surg} & 3694--5870 & 98 &
+  All-simplex surgery $\widehat{M}$, $\sd(M)$, Proposition~\ref{prop:surg} \\
+\S\ref{sec:tower} & 5871--6715 & 41 &
+  Realizations $|M|$, bonding maps, and Lemma~\ref{lem:mesh} \\
+\S\ref{sec:tower} & 6716--7734 & 64 &
+  Prime-indexed tower, continuum $X$, Proposition~\ref{prop:tower} \\
+\S\ref{sec:rigidity} & 7735--8315 & 8 &
+  Star approximation, homotopy, and Theorem~\ref{thm:rigid} \\
+\S\ref{sec:intro}, \S\ref{sec:rigidity} & 8316--8434 & 6 &
+  Public definitions, Theorem~\ref{thm:main}, Corollary~\ref{cor:all}, axioms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Co67}
+H.~Cook, \emph{Continua which admit only the identity mapping onto
+  non-degenerate subcontinua}, Fund. Math. \textbf{60} (1967), no.~3, 241--249,
+  \href{https://doi.org/10.4064/fm-60-3-241-249}{doi:10.4064/fm-60-3-241-249}.
+
+\bibitem{dG59}
+J.~de~Groot, \emph{Groups represented by homeomorphism groups~I}, Math. Ann.
+  \textbf{138} (1959), no.~1, 80--102,
+  \href{https://doi.org/10.1007/BF01369667}{doi:10.1007/BF01369667}.
+
+\bibitem{Ha14}
+H.~Hahn, \emph{Mengentheoretische Charakterisierung der stetigen Kurve},
+  Sitzungsber. Kaiserl. Akad. Wiss. Wien Math.-Naturwiss. Kl. Abt.~IIa
+  \textbf{123} (1914), 2433--2489.
+
+\bibitem{Ja91}
+W.~Jakobsche, \emph{Homogeneous cohomology manifolds which are inverse limits},
+  Fund. Math. \textbf{137} (1991), no.~2, 81--95,
+  \href{https://doi.org/10.4064/fm-137-2-81-95}{doi:10.4064/fm-137-2-81-95}.
+
+\bibitem{KV26}
+Kl\'ara Karasov\'a and Benjamin Vejnar, \emph{Chaos on Peano continua}, Discrete
+  Contin. Dyn. Syst. \textbf{55} (2026), 132--149,
+  \href{https://doi.org/10.3934/dcds.2026081}{doi:10.3934/dcds.2026081}
+  (\href{https://arxiv.org/abs/2509.01340}{arXiv:2509.01340}).
+
+\bibitem{KOU16}
+Pawe{\l} Krupski, Krzysztof Omiljanowski, and Konrad Ungeheuer, \emph{Chain
+  recurrent sets of generic mappings on compact spaces}, Topology Appl.
+  \textbf{202} (2016), 251--268,
+  \href{https://doi.org/10.1016/j.topol.2016.01.015}{doi:10.1016/j.topol.2016.01.015}.
+
+\bibitem{Ma12}
+Roman Ma\'nka, \emph{Locally connected curves admit small retractions onto
+  graphs}, Houston J. Math. \textbf{38} (2012), no.~2, 643--651.
+
+\bibitem{Ma20}
+Stefan Mazurkiewicz, \emph{Sur les lignes de Jordan}, Fund. Math. \textbf{1}
+  (1920), no.~1, 166--209,
+  \href{https://doi.org/10.4064/fm-1-1-166-209}{doi:10.4064/fm-1-1-166-209}.
+
+\bibitem{Sw20}
+Jacek \'Swi\c{a}tkowski, \emph{Trees of metric compacta and trees of manifolds},
+  Geom. Topol. \textbf{24} (2020), no.~2, 533--592,
+  \href{https://doi.org/10.2140/gt.2020.24.533}{doi:10.2140/gt.2020.24.533}.
+
+\bibitem{Ve24}
+Benjamin Vejnar, \emph{Continuous maps between Peano continua}, MathOverflow
+  question~477462, asked August~23, 2024,
+  \url{https://mathoverflow.net/questions/477462}.
+
+\end{thebibliography}
+
+\end{document}

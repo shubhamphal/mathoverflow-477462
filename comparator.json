@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow477462.exists_peano_continuum_isolated_id",
+    "Mathoverflow477462.exists_peano_continuum_karasova_vejnar",
+    "Mathoverflow477462.not_mathoverflow_477462"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

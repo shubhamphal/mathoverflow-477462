@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A Peano Continuum Whose Identity Self-Map Is Isolated (MathOverflow 477462)"
+  description: >-
+    Complete, self-contained Lean 4 disproof of MathOverflow question 477462
+    (posed by Benjamin Vejnar on August 23, 2024) and simultaneous resolution
+    of all three parts of Question 1 of Klara Karasova and Benjamin Vejnar
+    (Discrete Contin. Dyn. Syst. 55 (2026), 132-149; arXiv:2509.01340) and
+    Question 10.2(1) of Pawel Krupski, Krzysztof Omiljanowski, and Konrad
+    Ungeheuer (Topology Appl. 202 (2016), 251-268), together with the companion
+    AMS LaTeX paper in paper/mathoverflow_477462.tex. Over seven fine-grained
+    Mathlib imports and using purely combinatorial ordered simplicial cochains
+    and Alexander-Whitney cup products (without external homology or cohomology
+    libraries), constructs a nondegenerate three-dimensional Peano continuum X
+    as the inverse limit of triangulated closed oriented 3-manifolds obtained
+    from the boundary of the 4-simplex by iteratively replacing every
+    3-simplex with a punctured lens space L(p, 1) \ int(sigma_0) for pairwise
+    distinct odd primes p, followed by barycentric subdivision, and proves that
+    the singleton {id_X} is open in C(X, X) in the compact-open (equivalently,
+    uniform) topology; hence id_X is isolated in C(X, X), id_X does not lie in
+    the closure of the subspace LC(X, X) of maps locally constant on an open
+    dense set, and LC(X, X) is not dense in C(X, X).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.GN", "math.GT", "math.DS"]
+  msc2020: ["54F15", "54C35", "55M25", "57K30", "37B20"]
+
+sources:
+  - title: "A Peano Continuum Whose Identity Self-Map Is Isolated"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_477462.tex"
+    relationship: "other"
+    note: "Original unconditional construction of a nondegenerate Peano continuum X whose identity map id_X is isolated in C(X, X) via prime-indexed all-simplex lens-space surgery and mod-p simplicial cup-product rigidity, simultaneously resolving MathOverflow question 477462 (Questions 1-3), Karasova-Vejnar (2026) Question 1(1)-(3), and Krupski-Omiljanowski-Ungeheuer (2016) Question 10.2(1); formalized in Mathoverflow477462.lean with AMS paper paper/mathoverflow_477462.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Continuous maps between Peano continua"
+    authors:
+      - "Benjamin Vejnar"
+    type: "website"
+    location: "https://mathoverflow.net/questions/477462"
+    relationship: "background"
+    note: "Source MathOverflow question 477462 (asked August 23, 2024), asking for nondegenerate Peano continua X and Y whether id_X is never isolated in C(X, X), whether C(X, Y) contains no isolated point, and whether maps locally constant on an open dense set are dense in C(X, Y)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Chaos on Peano continua"
+    authors:
+      - "Klara Karasova"
+      - "Benjamin Vejnar"
+    type: "paper"
+    location: "Discrete and Continuous Dynamical Systems 55 (2026), 132-149"
+    relationship: "background"
+    note: "Published Question 1 asking whether there exists a nondegenerate Peano continuum X such that LC(X) is not dense in C(X), id_X is not in the closure of LC(X), or id_X is an isolated point of C(X); all three parts are resolved affirmatively."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Chain recurrent sets of generic mappings on compact spaces"
+    authors:
+      - "Pawel Krupski"
+      - "Krzysztof Omiljanowski"
+      - "Konrad Ungeheuer"
+    type: "paper"
+    location: "Topology and its Applications 202 (2016), 251-268"
+    relationship: "background"
+    note: "Published Question 10.2(1) on generic zero-dimensionality of chain recurrent sets of self-maps of Peano continua, answered negatively since {id_X} is nonempty open in C(X, X) with chain recurrent set all of X."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof over seven fine-grained Mathlib imports of:
+    (1) exists_peano_continuum_isolated_id constructing a nondegenerate Peano
+    continuum X whose identity map ContinuousMap.id X is an isolated point of
+    ContinuousMap X X; (2) exists_peano_continuum_karasova_vejnar proving
+    simultaneously that id_X is isolated in C(X, X), id_X is not in the closure
+    of locallyConstantOnDenseMaps X X, and locallyConstantOnDenseMaps X X is not
+    dense in C(X, X) (resolving Questions 1-3 of MathOverflow 477462 and all
+    three parts of Question 1 of Karasova-Vejnar 2026); and (3)
+    not_mathoverflow_477462 refuting Questions 1 and 2 of MathOverflow 477462
+    directly.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 95 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 477462 (Benjamin Vejnar, August 2024) and Karasova-Vejnar (Discrete Contin. Dyn. Syst. 55, 2026, Question 1); formalized directly over seven fine-grained Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents constructed the prime-indexed all-simplex lens-space inverse-limit Peano continuum X and combinatorial mod-p simplicial cup-product rigidity proof, wrote Mathoverflow477462.lean, and prepared paper/mathoverflow_477462.tex."
+
+fidelity:
+  divergences: >-
+    None. IsPeanoContinuum X is defined as CompactSpace X, ConnectedSpace X,
+    LocallyConnectedSpace X, and TopologicalSpace.MetrizableSpace X, with
+    nondegeneracy given by Nontrivial X; IsolatedMap X Y f requires IsOpen {f}
+    in ContinuousMap X Y equipped with Mathlib's compact-open topology (which
+    coincides identically with the topology of uniform convergence induced by
+    any compatible metric when X is compact and Y is metrizable); and
+    locallyConstantOnDenseMaps X Y formalizes verbatim the continuous maps that
+    are locally constant on some open dense subset of X.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all three exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity audit against MathOverflow question 477462 and Question 1 of Karasova-Vejnar (2026), independent brute-force verification of the mod-p lens-space cup-product evaluation across all 216p tetrahedra and the 3/4 barycentric mesh contraction factor, and programmatic declaration-level alignment check against paper/mathoverflow_477462.tex."
+
+alignment:
+  namespace: "Mathoverflow477462"
+  statements:
+    - source: "Theorem 1.2 (paper/mathoverflow_477462.tex); existence of a nondegenerate Peano continuum with isolated identity self-map"
+      lean: "Mathoverflow477462.exists_peano_continuum_isolated_id"
+      module: "Mathoverflow477462"
+      status: "proved"
+      note: "Exhibits a nondegenerate Peano continuum X such that ContinuousMap.id X is an isolated point of ContinuousMap X X in the compact-open topology."
+    - source: "Corollary 1.3(1)-(2) (paper/mathoverflow_477462.tex); resolution of Karasova-Vejnar (2026) Question 1 and MathOverflow 477462 Questions 1-3"
+      lean: "Mathoverflow477462.exists_peano_continuum_karasova_vejnar"
+      module: "Mathoverflow477462"
+      status: "proved"
+      note: "Proves that X is a nondegenerate Peano continuum whose identity map is isolated in C(X, X) and outside the closure of LC(X, X), and that LC(X, X) is not dense in C(X, X)."
+    - source: "Corollary 1.3(1) (paper/mathoverflow_477462.tex); negative resolution of MathOverflow question 477462"
+      lean: "Mathoverflow477462.not_mathoverflow_477462"
+      module: "Mathoverflow477462"
+      status: "proved"
+      note: "Refutes that for all nondegenerate Peano continua X and Y, C(X, Y) contains no isolated point and id_X is not isolated in C(X, X)."
